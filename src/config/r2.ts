@@ -7,13 +7,15 @@ import { requiredEnv } from '../utils/env.utils';
 //   sales-orders/{orderId}/{receiptKey}     (abonos de la factura de venta)
 //   worker-payments/{idPago}/{receiptKey}   (pagos a trabajadores, comercyo-back-services)
 //   obra-payments/{idPago}/{receiptKey}     (pagos recibidos de las facturas de obra)
-export type OrderKind = 'purchase' | 'sales' | 'worker' | 'obra';
+//   investor-contributions/{idAporte}/{receiptKey} (aportes de inversionistas, comercyo-back-services)
+export type OrderKind = 'purchase' | 'sales' | 'worker' | 'obra' | 'investor';
 
 export const R2_PREFIXES: Record<OrderKind, string> = {
   purchase: 'purchase-orders/',
   sales: 'sales-orders/',
   worker: 'worker-payments/',
   obra: 'obra-payments/',
+  investor: 'investor-contributions/',
 };
 
 export const R2_PREFIX = R2_PREFIXES.purchase;

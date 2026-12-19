@@ -26,6 +26,7 @@ const NOT_FOUND_MESSAGE: Record<OrderKind, string> = {
   sales: 'Sales order not found',
   worker: 'Worker payment not found',
   obra: 'Obra payment not found',
+  investor: 'Investor contribution not found',
 };
 
 export function requireOrderAccess(getDb: () => Queryable = getUsersDb, kind: OrderKind = 'purchase') {

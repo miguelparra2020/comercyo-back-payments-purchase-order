@@ -100,6 +100,12 @@ apiV1.use('/obra-payments/*', requireAuth());
 apiV1.use('/obra-payments/:orderId/payments/*', requireOrderAccess(undefined, 'obra'));
 registerPaymentReceiptsRoutes(apiV1, 'obra');
 
+// Comprobantes de los aportes de inversionistas (inv_aportes, 2026-12-19). Solo el dueño.
+apiV1.use('/investor-contributions/*', paymentsRateLimiter);
+apiV1.use('/investor-contributions/*', requireAuth());
+apiV1.use('/investor-contributions/:orderId/payments/*', requireOrderAccess(undefined, 'investor'));
+registerPaymentReceiptsRoutes(apiV1, 'investor');
+
 // 2026-11-21: el dropshipper ve el comprobante de sus pagos (solo los suyos).
 apiV1.use('/dropi/*', paymentsRateLimiter);
 apiV1.use('/dropi/*', requireAuth());

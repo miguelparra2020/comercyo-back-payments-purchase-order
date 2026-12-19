@@ -35,11 +35,22 @@ export const OBRA_PAYMENT_ACCESS_SQL = `
      AND permisos_en_proyecto(f.id_own_project, $2::bigint) IS NOT NULL
    LIMIT 1`;
 
+// Aportes de inversionistas (comercyo-back-services, 2026-12-19): el aporte y su
+// tienda. Solo el dueño (sin reglas de equipo: ver permisos.reglas.ts).
+export const INVESTOR_CONTRIBUTION_ACCESS_SQL = `
+  SELECT a.id_own_project, permisos_en_proyecto(a.id_own_project, $2::bigint) AS acceso
+    FROM inv_aportes a
+    JOIN own_projects op ON op.id_own_project = a.id_own_project AND op.deleted_at IS NULL
+   WHERE a.id_aporte = $1::bigint
+     AND permisos_en_proyecto(a.id_own_project, $2::bigint) IS NOT NULL
+   LIMIT 1`;
+
 const SQL_BY_KIND: Record<OrderKind, string> = {
   purchase: ORDER_ACCESS_SQL,
   sales: SALES_ORDER_ACCESS_SQL,
   worker: WORKER_PAYMENT_ACCESS_SQL,
   obra: OBRA_PAYMENT_ACCESS_SQL,
+  investor: INVESTOR_CONTRIBUTION_ACCESS_SQL,
 };
 
 export type AccesoPedido = { id_own_project: number; acceso: Acceso };

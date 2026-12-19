@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Hono } from 'hono';
 import { requireOrderAccess, type OrderAccessVariables } from './require-order-access.middleware';
-import { OBRA_PAYMENT_ACCESS_SQL, ORDER_ACCESS_SQL, SALES_ORDER_ACCESS_SQL, WORKER_PAYMENT_ACCESS_SQL } from '../services/order-access.repository';
+import { OBRA_PAYMENT_ACCESS_SQL,
+  INVESTOR_CONTRIBUTION_ACCESS_SQL, ORDER_ACCESS_SQL, SALES_ORDER_ACCESS_SQL, WORKER_PAYMENT_ACCESS_SQL } from '../services/order-access.repository';
 
 const query = vi.fn();
 const db = { query } as any;
@@ -187,6 +188,32 @@ describe('requireOrderAccess (abonos de venta)', () => {
     it('sin presupuestos: 403', async () => {
       query.mockResolvedValueOnce({ rows: [{ id_own_project: '41', acceso: { duenio: false, permisos: { trabajadores: ['ver', 'crear'] } } }] });
       expect((await app().request('/obra-payments/12/payments', { method: 'POST' })).status).toBe(403);
+    });
+  });
+
+  describe('aportes de inversionistas (kind investor, 2026-12-19)', () => {
+    const app = () => {
+      const a = new Hono<{ Variables: OrderAccessVariables }>();
+      a.use('*', async (c, next) => {
+        c.set('id_user', 7);
+        await next();
+      });
+      a.use('/investor-contributions/:orderId/payments/*', requireOrderAccess(() => db, 'investor'));
+      a.post('/investor-contributions/:orderId/payments', (c) => c.json({ id_own_project: c.get('id_own_project') }));
+      return a;
+    };
+
+    it('busca el aporte en inv_aportes y deja subir al dueño', async () => {
+      query.mockResolvedValueOnce({ rows: [{ id_own_project: '42', acceso: { duenio: true } }] });
+      const res = await app().request('/investor-contributions/3/payments', { method: 'POST' });
+      expect(res.status).toBe(200);
+      expect(query).toHaveBeenCalledWith(INVESTOR_CONTRIBUTION_ACCESS_SQL, ['3', 7]);
+      expect(INVESTOR_CONTRIBUTION_ACCESS_SQL).toMatch(/FROM inv_aportes a/);
+    });
+
+    it('un miembro del equipo, aunque tenga permisos, no: 403', async () => {
+      query.mockResolvedValueOnce({ rows: [{ id_own_project: '42', acceso: { duenio: false, permisos: { presupuestos: ['ver', 'crear'], pedidos_compra: ['ver', 'crear'] } } }] });
+      expect((await app().request('/investor-contributions/3/payments', { method: 'POST' })).status).toBe(403);
     });
   });
 });
