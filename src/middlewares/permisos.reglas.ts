@@ -19,4 +19,6 @@ export const REGLAS_POR_TIPO = {
     { ruta: /\/obra-payments\//, metodos: ['GET', 'HEAD', 'DELETE'], modulo: 'presupuestos' },
     { ruta: /\/obra-payments\//, modulo: 'presupuestos', accion: 'crear' },
   ],
+  // Aportes de inversionistas: solo el dueño (sin regla).
+  investor: [],
 } as const satisfies Record<string, readonly Regla[]>;
